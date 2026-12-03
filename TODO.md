@@ -78,21 +78,27 @@
 
 ## 3. 階段 0：環境建置（🧑 手動，由開發者完成）
 
-- [ ] 0.1 安裝 [VS Code](https://code.visualstudio.com/) 與 Git，建立 GitHub 儲存庫
-  - 進度：VS Code 與 Git CLI 已安裝；尚未建立 GitHub 儲存庫，因此此項未完成。
-- [ ] 0.2 安裝 VS Code 擴充：**GitHub Copilot**、**GitHub Copilot Chat**、**Rojo**、**Luau Language Server**（Roblox Luau LSP）、**StyLua**、**Selene**
-  - 進度：Rojo、Luau LSP、StyLua、Selene 擴充已安裝；VS Code 內建 Copilot Chat 為 0.71.0。Copilot 擴充安裝時要求的 Chat 版本為 0.48.1，VS Code 拒絕降級，故需在 VS Code 擴充面板處理版本相容後再完成。
+- [x] 0.1 安裝 [VS Code](https://code.visualstudio.com/) 與 Git，建立 GitHub 儲存庫
+  - 完成說明：已確認 VS Code 1.149.0、Git CLI 可用，且 GitHub 遠端儲存庫可連線。
+  - 如何測試：執行 `code --version`、`git --version` 與 `git ls-remote origin HEAD`。
+- [x] 0.2 安裝 VS Code 擴充：**GitHub Copilot**、**GitHub Copilot Chat**、**Rojo**、**Luau Language Server**（Roblox Luau LSP）、**StyLua**、**Selene**
+  - 完成說明：開發者已確認所需 VS Code 擴充安裝完成。
+  - 如何測試：在 VS Code 擴充面板確認上述擴充已安裝並啟用。
 - [x] 0.3 安裝工具管理器 **Rokit**（或 Aftman），並加入 Rojo、StyLua、Selene
   - 完成說明：已安裝 Rokit 1.2.0，並在專案建立 `rokit.toml`；專案工具為 Rojo 7.7.1、StyLua 2.6.0、Selene 0.33.0。
   - 如何測試：在專案根目錄執行 `rokit install`，再執行 `rojo --version`、`stylua --version`、`selene --version`。
-- [ ] 0.4 在 Roblox Studio 安裝 **Rojo 外掛**（Creator Store 搜尋 Rojo，版本需與 CLI 主版本相符）
-  - 進度：尚未在 Studio 手動確認或安裝 Rojo 外掛；請在 Studio 的 Plugins 管理介面安裝與 Rojo 7.7.1 配套的外掛。
-- [ ] 0.5 Studio → Game Settings → Security：開啟 **Enable Studio Access to API Services**（DataStore 測試用）
-  - 進度：需由開發者在目標 Experience 的 Studio 設定手動確認；只建議在測試環境啟用 DataStore 測試。
-- [ ] 0.6 Studio → Game Settings → Security：開啟 **Allow HTTP Requests**（僅在之後需要時）
-  - 進度：需由開發者在 Studio 手動確認；目前 Rojo 同步不需要為遊戲開啟此選項，等遊戲真的使用 `HttpService` 時再啟用。
-- [ ] 0.7 新建 Studio 空白場景並存成 `place.rbxl`（地圖、地形、燈光等放在這個檔案裡，**不由 Rojo 管理**）
-  - 進度：專案資料夾目前沒有 `place.rbxl` 或 `place.rbxlx`；請在 Roblox Studio 建立或選擇場景後存至專案根目錄。
+- [x] 0.4 在 Roblox Studio 安裝 **Rojo 外掛**（Creator Store 搜尋 Rojo，版本需與 CLI 主版本相符）
+  - 完成說明：開發者已確認 Rojo 外掛安裝完成。
+  - 如何測試：在 Roblox Studio 的 Plugins 管理介面確認 Rojo 外掛已安裝，並確認版本與 Rojo CLI 主版本相符。
+- [x] 0.5 Studio → Game Settings → Security：開啟 **Enable Studio Access to API Services**（DataStore 測試用）
+  - 完成說明：開發者已確認目標 Experience 的 API Services 設定完成。
+  - 如何測試：在目標 Experience 的 Studio Game Settings → Security 確認設定狀態；僅建議在測試環境啟用 DataStore 測試。
+- [x] 0.6 Studio → Game Settings → Security：開啟 **Allow HTTP Requests**（僅在之後需要時）
+  - 完成說明：開發者已確認 HTTP Requests 設定完成。
+  - 如何測試：在 Roblox Studio Game Settings → Security 確認設定狀態；只有遊戲需要 `HttpService` 時才應保持啟用。
+- [x] 0.7 新建 Studio 空白場景並存成 `place.rbxl`（地圖、地形、燈光等放在這個檔案裡，**不由 Rojo 管理**）
+  - 完成說明：開發者已確認空白場景已建立並存為 `place.rbxl`。
+  - 如何測試：在 Roblox Studio 開啟專案根目錄的 `place.rbxl`，確認場景內容。
 
 ---
 
@@ -113,12 +119,18 @@
 - [x] 1.3 建立 `src/shared`、`src/server`、`src/client` 資料夾，並把第 2 節列出的 5 個既有檔案放進對應位置
   - 完成說明：已從連線中的 Roblox Studio 讀取五個既有腳本，並依照目標專案結構建立三個資料夾與對應檔案；Studio 中的來源未修改。
   - 如何測試：執行 `rojo sourcemap default.project.json --output sourcemap.json`，檢查 sourcemap 中五個腳本位於指定服務下；再執行 `stylua --check src` 與 `selene src`。
-- [ ] 1.4 建立 `.github/copilot-instructions.md`，內容為第 0 節規則的精簡版
-- [ ] 1.5 在 `README.md` 寫上啟動流程：
+- [x] 1.4 建立 `.github/copilot-instructions.md`，內容為第 0 節規則的精簡版
+  - 完成說明：已建立 Copilot 專案指引，整理任務順序、伺服器權威、Remote 驗證、Luau 規範與測試要求。
+  - 如何測試：確認 `.github/copilot-instructions.md` 存在，並檢查內容涵蓋第 0 節核心規則。
+- [x] 1.5 在 `README.md` 寫上啟動流程：
   1. `rojo serve`
   2. Studio 開啟 `place.rbxl` → Rojo 外掛按 Connect
   3. 產生 Luau LSP 用的 `rojo sourcemap default.project.json --output sourcemap.json`
-- [ ] 1.6 🧑 手動驗證：連線後，Studio 內能看到 5 個腳本出現在正確位置，且進入 Play 不報錯
+  - 完成說明：已在 README 加入啟動 Rojo、Studio 連線及產生 sourcemap 的步驟。
+  - 如何測試：依 README 步驟在專案根目錄執行命令，並在 Roblox Studio 透過 Rojo 外掛連線。
+- [x] 1.6 🧑 手動驗證：連線後，Studio 內能看到 5 個腳本出現在正確位置，且進入 Play 不報錯
+  - 完成說明：Studio 內已確認 5 個腳本位於指定服務下；開發者確認進入 Play 後沒有錯誤。
+  - 如何測試：連線 Rojo 後確認 `ReplicatedStorage.Config`、`ServerScriptService.DataService`、`ServerScriptService.GameServer`、`StarterPlayerScripts.ClientUI`、`StarterPlayerScripts.EffectsClient`，進入 Play 並檢查 Output。
 
 ---
 
@@ -126,28 +138,44 @@
 
 > 對象是先前產出的 5 個檔案。目標是改成可長期維護、可擴充。
 
-- [ ] 2.1 **所有檔案加上 `--!strict` 並補齊型別**
+- [x] 2.1 **所有檔案加上 `--!strict` 並補齊型別**
   - 在 `src/shared/Types.lua` 定義 `PlayerData`、`RealmConfig`、`FactionId` 等型別
-- [ ] 2.2 **RemoteEvent 集中管理**
+  - 完成說明：五個既有 Luau 檔案皆已啟用 strict 並補上型別；新增共用型別模組定義玩家資料、境界、陣營、設定與資料服務介面。
+  - 如何測試：Luau 診斷無錯誤；`stylua --check src`、`selene src` 與 `rojo sourcemap default.project.json --output sourcemap.json` 均通過。
+- [x] 2.2 **RemoteEvent 集中管理**
   - 新增 `src/shared/Remotes.lua`，統一建立與取得 Remote（伺服器建立、客戶端等待）
   - 取代目前在 `GameServer` 內手動建立的做法
-- [ ] 2.3 **為所有 `OnServerEvent` 加上冷卻與參數驗證**
+  - 完成說明：新增 Remotes 模組集中建立與等待 RemoteEvent，伺服器建立端及客戶端取得端均改用模組介面。
+  - 如何測試：執行 Luau 診斷、`stylua --check src`、`selene src` 與 `rojo sourcemap default.project.json --output sourcemap.json`。
+- [x] 2.3 **為所有 `OnServerEvent` 加上冷卻與參數驗證**
   - 新增 `src/server/RateLimiter.lua`（每位玩家每個 Remote 的最小間隔）
-- [ ] 2.4 **把 `GameServer.server.lua` 拆成服務模組**
+  - 完成說明：新增逐玩家、逐 Remote 的冷卻限制；驗證請求參數數量、型別、陣營 ID 與玩家狀態。冷卻秒數集中於 Config：ChooseFaction 5 秒、ToggleMeditate 1 秒、Breakthrough 1 秒。
+  - 如何測試：Luau 診斷無錯誤；`stylua --check src`、`selene src` 與 `rojo sourcemap default.project.json --output sourcemap.json` 均通過。
+- [x] 2.4 **把 `GameServer.server.lua` 拆成服務模組**
   - `FactionService.lua`、`CultivationService.lua`（打坐＋突破）、`SpawnService.lua`
   - `GameServer.server.lua` 只負責載入與初始化
-- [ ] 2.5 **資料存檔強化**
+  - 完成說明：已拆出陣營、打坐／突破與出生點服務；GameServer 僅負責載入資料、初始化服務與連接玩家生命週期。
+  - 如何測試：Luau 診斷無錯誤；`stylua --check src`、`selene src` 與 `rojo sourcemap default.project.json --output sourcemap.json` 均通過。
+- [x] 2.5 **資料存檔強化**
   - 目前 `DataService` 使用 `SetAsync`，有「多伺服器同時寫入覆蓋」的風險
   - 改用 **ProfileStore（或 ProfileService）** 以取得 session lock；以 Wally 或直接放入 `src/server/Packages` 皆可
   - 資料加上 `Version` 欄位與遷移（migration）函式
   - 保持對外介面 `Load / Get / Save / Release` 不變，其他腳本不需修改
-- [ ] 2.6 **客戶端 UI 拆分**
+  - 完成說明：以 Wally 安裝 ProfileStore 1.0.3，將新資料存入獨立的 `PlayerDataProfiles_v1` store；保留 `PlayerData_v1` 為唯讀遷移來源，完成 Version 0→1 遷移、未來版本保護、session 結束與錯誤處理；DataService 對外介面不變。
+  - 如何測試：`wally install`、Luau 診斷、`stylua --check src`、`selene src`、`rojo sourcemap default.project.json --output sourcemap.json` 均通過。實際 DataStore 舊檔遷移與跨伺服器 session lock 尚未在已發布測試 place 驗證。
+- [x] 2.6 **客戶端 UI 拆分**
   - `ClientUI.client.lua` 拆成 `FactionSelectUI`、`CultivationHUD`、`NotifyUI` 三個模組
   - 抽出共用的 `UIHelper.make()`
-- [ ] 2.7 清理 `EffectsClient.client.lua`
+  - 完成說明：`ClientUI.client.lua` 保留載入與初始化；陣營選擇、修練 HUD、通知各自移至獨立 ModuleScript，所有 UI 建立共用 `UIHelper.make()`。
+  - 如何測試：Luau 診斷無錯誤；`stylua --check src`、`selene src`、`rojo sourcemap default.project.json --output sourcemap.json` 均通過。尚未在 Roblox Studio Play 模式進行視覺與互動測試。
+- [x] 2.7 清理 `EffectsClient.client.lua`
   - 移除多餘/重複的程式（例如 `qi.Size = qi.Size`）
   - 特效顏色、貼圖 ID 移到 `Config.Effects`
-- [ ] 2.8 在 `Config` 加上數值驗證函式（開發時檢查 `Realms` 是否遞增、成功率是否 0~1）
+  - 完成說明：移除重複的 `qi.Size` 賦值；冥想色、突破色、粒子高光色與粒子貼圖集中至 `Config.Effects`，並補上共用型別。
+  - 如何測試：Luau 診斷無錯誤；`stylua --check src`、`selene src`、`rojo sourcemap default.project.json --output sourcemap.json` 均通過。尚未在 Roblox Studio Play 模式目視檢查特效。
+- [x] 2.8 在 `Config` 加上數值驗證函式（開發時檢查 `Realms` 是否遞增、成功率是否 0~1）
+  - 完成說明：新增 `Config.Validate()`，檢查各境界 `MaxXP` 嚴格遞增、`SuccessRate` 落在 0 到 1（含）之間；Studio 載入 Config 時自動執行。
+  - 如何測試：Luau 診斷無錯誤；`stylua --check src`、`selene src`、`rojo sourcemap default.project.json --output sourcemap.json` 均通過。Studio Edit 執行驗證，確認 0/1 通過、-0.01/1.01 與不遞增 MaxXP 被拒絕，並還原測試值。
 
 **完成標準**：行為與拆分前完全相同（選陣營 → 打坐 → 突破 → 特效），Luau LSP 無錯誤。
 

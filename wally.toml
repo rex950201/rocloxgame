@@ -1,0 +1,11 @@
+[package]
+name = "rex950201/rocloxgame"
+description = "修仙 vs 魔法師 Roblox game"
+version = "0.1.0"
+license = "MIT"
+authors = ["rex950201"]
+registry = "https://github.com/UpliftGames/wally-index"
+realm = "server"
+
+[server-dependencies]
+profilestore = "lm-loleris/profilestore@1.0.3"

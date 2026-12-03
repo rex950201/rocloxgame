@@ -1,3 +1,5 @@
+--!strict
+
 -- LocalScript
 -- 放置位置：StarterPlayer > StarterPlayerScripts
 -- 不需要修改伺服器：監聽玩家 Attribute（Meditating / Realm）來觸發特效
@@ -6,8 +8,12 @@ local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local Lighting = game:GetService("Lighting")
 local Debris = game:GetService("Debris")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local localPlayer = Players.LocalPlayer
+local Types = require(ReplicatedStorage.Types)
+local Config: Types.GameConfig = require(ReplicatedStorage.Config)
+local EFFECTS: Types.EffectsConfig = Config.Effects
 
 --------------------------------------------------------------------
 -- 設定區
@@ -17,19 +23,26 @@ local localPlayer = Players.LocalPlayer
 -- 注意：動畫必須由「你自己或你的群組」發佈，遊戲才能使用。
 local MEDITATE_ANIMATION_ID = ""
 
-local QI_COLOR = Color3.fromRGB(120, 255, 200) -- 靈氣顏色
-local BREAKTHROUGH_COLOR = Color3.fromRGB(255, 225, 140) -- 突破顏色
-local PARTICLE_TEXTURE = "rbxasset://textures/particles/sparkles_main.dds" -- Roblox 內建貼圖
-
 --------------------------------------------------------------------
 -- 小工具
 --------------------------------------------------------------------
-local function getRoot(player)
+type MeditateEffect = {
+	attachment: Attachment,
+	light: PointLight,
+	qi: ParticleEmitter,
+	motes: ParticleEmitter,
+}
+
+local function getRoot(player: Player): BasePart?
 	local character = player.Character
-	return character and character:FindFirstChild("HumanoidRootPart")
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if root and root:IsA("BasePart") then
+		return root
+	end
+	return nil
 end
 
-local function tween(obj, time, props, style)
+local function tween(obj: Instance, time: number, props: { [string]: any }, style: Enum.EasingStyle?): Tween
 	local t =
 		TweenService:Create(obj, TweenInfo.new(time, style or Enum.EasingStyle.Quad, Enum.EasingDirection.Out), props)
 	t:Play()
@@ -39,9 +52,9 @@ end
 --------------------------------------------------------------------
 -- 打坐特效
 --------------------------------------------------------------------
-local meditateEffects = {} -- [Player] = { attachment, light }
+local meditateEffects: { [Player]: MeditateEffect } = {}
 
-local function startMeditateEffect(player)
+local function startMeditateEffect(player: Player): ()
 	if meditateEffects[player] then
 		return
 	end
@@ -57,8 +70,8 @@ local function startMeditateEffect(player)
 
 	-- 靈氣由外往內匯聚
 	local qi = Instance.new("ParticleEmitter")
-	qi.Texture = PARTICLE_TEXTURE
-	qi.Color = ColorSequence.new(QI_COLOR)
+	qi.Texture = EFFECTS.ParticleTexture
+	qi.Color = ColorSequence.new(EFFECTS.MeditationColor)
 	qi.LightEmission = 1
 	qi.Size = NumberSequence.new({
 		NumberSequenceKeypoint.new(0, 0.1),
@@ -76,13 +89,12 @@ local function startMeditateEffect(player)
 	qi.Shape = Enum.ParticleEmitterShape.Sphere
 	qi.ShapeInOut = Enum.ParticleEmitterShapeInOut.Inward
 	qi.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
-	qi.Size = qi.Size
 	qi.Parent = attachment
 
 	-- 向上飄的細小光點
 	local motes = Instance.new("ParticleEmitter")
-	motes.Texture = PARTICLE_TEXTURE
-	motes.Color = ColorSequence.new(Color3.new(1, 1, 1), QI_COLOR)
+	motes.Texture = EFFECTS.ParticleTexture
+	motes.Color = ColorSequence.new(EFFECTS.ParticleHighlightColor, EFFECTS.MeditationColor)
 	motes.LightEmission = 1
 	motes.Size = NumberSequence.new(0.25, 0)
 	motes.Transparency = NumberSequence.new(0.2, 1)
@@ -95,7 +107,7 @@ local function startMeditateEffect(player)
 
 	-- 柔和發光
 	local light = Instance.new("PointLight")
-	light.Color = QI_COLOR
+	light.Color = EFFECTS.MeditationColor
 	light.Range = 14
 	light.Brightness = 0
 	light.Parent = root
@@ -104,7 +116,7 @@ local function startMeditateEffect(player)
 	meditateEffects[player] = { attachment = attachment, light = light, qi = qi, motes = motes }
 end
 
-local function stopMeditateEffect(player)
+local function stopMeditateEffect(player: Player): ()
 	local fx = meditateEffects[player]
 	if not fx then
 		return
@@ -120,8 +132,8 @@ local function stopMeditateEffect(player)
 end
 
 -- 打坐動畫（只有本機玩家播放自己的，Roblox 會自動同步給其他人）
-local meditateTrack = nil
-local function setMeditateAnimation(on)
+local meditateTrack: AnimationTrack? = nil
+local function setMeditateAnimation(on: boolean): ()
 	if MEDITATE_ANIMATION_ID == "" then
 		return
 	end
@@ -149,7 +161,7 @@ end
 --------------------------------------------------------------------
 -- 突破成功特效
 --------------------------------------------------------------------
-local function screenFlash()
+local function screenFlash(): ()
 	local cc = Instance.new("ColorCorrectionEffect")
 	cc.Brightness = 0.4
 	cc.Parent = Lighting
@@ -159,7 +171,7 @@ local function screenFlash()
 	end)
 end
 
-local function playBreakthroughEffect(player)
+local function playBreakthroughEffect(player: Player): ()
 	local root = getRoot(player)
 	if not root then
 		return
@@ -171,7 +183,7 @@ local function playBreakthroughEffect(player)
 	local ring = Instance.new("Part")
 	ring.Shape = Enum.PartType.Cylinder
 	ring.Material = Enum.Material.Neon
-	ring.Color = BREAKTHROUGH_COLOR
+	ring.Color = EFFECTS.BreakthroughColor
 	ring.Anchored = true
 	ring.CanCollide = false
 	ring.CanQuery = false
@@ -187,7 +199,7 @@ local function playBreakthroughEffect(player)
 	local pillar = Instance.new("Part")
 	pillar.Shape = Enum.PartType.Cylinder
 	pillar.Material = Enum.Material.Neon
-	pillar.Color = BREAKTHROUGH_COLOR
+	pillar.Color = EFFECTS.BreakthroughColor
 	pillar.Anchored = true
 	pillar.CanCollide = false
 	pillar.CanQuery = false
@@ -210,8 +222,8 @@ local function playBreakthroughEffect(player)
 	burstPart.Parent = workspace
 
 	local burst = Instance.new("ParticleEmitter")
-	burst.Texture = PARTICLE_TEXTURE
-	burst.Color = ColorSequence.new(Color3.new(1, 1, 1), BREAKTHROUGH_COLOR)
+	burst.Texture = EFFECTS.ParticleTexture
+	burst.Color = ColorSequence.new(EFFECTS.ParticleHighlightColor, EFFECTS.BreakthroughColor)
 	burst.LightEmission = 1
 	burst.Size = NumberSequence.new(1, 0)
 	burst.Transparency = NumberSequence.new(0, 1)
@@ -226,7 +238,7 @@ local function playBreakthroughEffect(player)
 
 	-- 4) 瞬間強光
 	local flash = Instance.new("PointLight")
-	flash.Color = BREAKTHROUGH_COLOR
+	flash.Color = EFFECTS.BreakthroughColor
 	flash.Range = 30
 	flash.Brightness = 6
 	flash.Parent = root
@@ -242,10 +254,13 @@ end
 --------------------------------------------------------------------
 -- 綁定每位玩家
 --------------------------------------------------------------------
-local lastRealm = {} -- [Player] = 上一次的境界
+local lastRealm: { [Player]: number } = {}
 
-local function bindPlayer(player)
-	lastRealm[player] = player:GetAttribute("Realm")
+local function bindPlayer(player: Player): ()
+	local initialRealm: unknown = player:GetAttribute("Realm")
+	if typeof(initialRealm) == "number" then
+		lastRealm[player] = initialRealm
+	end
 
 	player:GetAttributeChangedSignal("Meditating"):Connect(function()
 		local on = player:GetAttribute("Meditating") == true
@@ -260,12 +275,16 @@ local function bindPlayer(player)
 	end)
 
 	player:GetAttributeChangedSignal("Realm"):Connect(function()
-		local newRealm = player:GetAttribute("Realm")
+		local newRealm: unknown = player:GetAttribute("Realm")
 		local old = lastRealm[player]
-		lastRealm[player] = newRealm
-		-- 只有「境界變高」才播放（第一次載入資料不會觸發）
-		if old and newRealm and newRealm > old then
-			playBreakthroughEffect(player)
+		if typeof(newRealm) == "number" then
+			lastRealm[player] = newRealm
+			-- 只有「境界變高」才播放（第一次載入資料不會觸發）
+			if old and newRealm > old then
+				playBreakthroughEffect(player)
+			end
+		else
+			lastRealm[player] = nil
 		end
 	end)
 
